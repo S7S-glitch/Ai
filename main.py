@@ -1,15 +1,30 @@
 import pandas as pd
+import matplotlib.pyplot as plt
+from pathlib import Path
 
-from google.colab import files
-uploaded = files.upload()
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    classification_report,
+    ConfusionMatrixDisplay
+)
 
-data = pd.read_csv('Banknote_Authentication.csv')
+# 1. Load Dataset
+folder = Path(__file__).resolve().parent
 
-data.head()
+csv_file = folder / "Banknote_Authentication.csv"
 
-# Dataset information
+if not csv_file.exists():
+    csv_file = folder / "Banknote_Authentication (1).csv"
+
+data = pd.read_csv(csv_file)
+
+print(data.head())
+
+# 2. Dataset Information
 print("Dataset shape:", data.shape)
-
 print("Column names:", data.columns.tolist())
 
 print("\nData types:")
@@ -20,33 +35,29 @@ print(data.isnull().sum())
 
 data.info()
 
-data.describe()
+print(data.describe())
 
-
-# Data Visualization
-import matplotlib.pyplot as plt
-
+# 3. Data Visualization
 data['class'].value_counts().sort_index().plot(kind='bar')
 
 plt.title('Number of Examples in Each Class')
 plt.xlabel('Class')
-plt.ylabel('Number of examples')
+plt.ylabel('Number of Examples')
 plt.xticks(rotation=0)
 plt.tight_layout()
 plt.show()
 
-
-# Histograms
+# 4. Histograms
 data[['variance', 'skewness', 'curtosis', 'entropy']].hist(
-    figsize=(10, 7), bins=20
+    figsize=(10, 7),
+    bins=20
 )
 
 plt.suptitle('Distribution of Input Features')
 plt.tight_layout()
 plt.show()
 
-
-# Scatter Plot
+# 5. Scatter Plot
 for class_value in sorted(data['class'].unique()):
     part = data[data['class'] == class_value]
 
@@ -64,21 +75,17 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
-
-# Features and Target
+# 6. Features and Target
 X = data.drop('class', axis=1)
-
 y = data['class']
 
 print("Input features shape:", X.shape)
 print("Target shape:", y.shape)
 
-
-# Split Dataset
-from sklearn.model_selection import train_test_split
-
+# 7. Split Dataset
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y,
+    X,
+    y,
     test_size=0.20,
     random_state=42,
     stratify=y
@@ -87,20 +94,15 @@ X_train, X_test, y_train, y_test = train_test_split(
 print("Training rows:", len(X_train))
 print("Testing rows:", len(X_test))
 
-
-# Create Model
-from sklearn.naive_bayes import GaussianNB
-
+# 8. Create Model
 model = GaussianNB()
 
-
-# Train Model
+# 9. Train Model
 model.fit(X_train, y_train)
 
 print("Model training completed.")
 
-
-# Prediction
+# 10. Prediction
 y_pred = model.predict(X_test)
 
 results = pd.DataFrame({
@@ -108,24 +110,15 @@ results = pd.DataFrame({
     'Predicted class': y_pred
 })
 
-results.head(10)
+print(results.head(10))
 
-
-# Model Evaluation
-from sklearn.metrics import (
-    accuracy_score,
-    confusion_matrix,
-    classification_report,
-    ConfusionMatrixDisplay
-)
-
-# Accuracy
+# 11. Accuracy
 accuracy = accuracy_score(y_test, y_pred)
 
-print("Accuracy:", accuracy)
+print("\nAccuracy:", accuracy)
+print(f"Accuracy Percentage: {accuracy * 100:.2f}%")
 
-
-# Confusion Matrix
+# 12. Confusion Matrix
 cm = confusion_matrix(y_test, y_pred)
 
 print("\nConfusion Matrix:")
@@ -138,7 +131,6 @@ plt.title('Confusion Matrix')
 plt.tight_layout()
 plt.show()
 
-
-# Classification Report
+# 13. Classification Report
 print("\nClassification Report:")
 print(classification_report(y_test, y_pred))
